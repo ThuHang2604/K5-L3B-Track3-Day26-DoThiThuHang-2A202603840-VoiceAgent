@@ -1,34 +1,64 @@
-# Knowledge base mẫu — Voice Agent cơ bản
+# Mức phạt vi phạm giao thông xe máy — Nghị định 168/2024/NĐ-CP
 
-Mỗi mục bắt đầu bằng "## Câu hỏi". Phần bên dưới là câu trả lời mà agent được phép dùng.
-Học viên thay file này bằng tài liệu của domain mình chọn (tối thiểu 15 mục).
+Nguồn: Nghị định 168/2024/NĐ-CP (hiệu lực 01/01/2025), đã được sửa đổi bởi Nghị định 238/2026/NĐ-CP
+(hiệu lực 15/08/2026, không đổi mức phạt các lỗi xe máy phổ biến dưới đây) và Luật Trật tự, an toàn
+giao thông đường bộ 2024 (điểm giấy phép lái xe). Tổng hợp từ cổng thông tin pháp luật và báo chí
+chính thống, tháng 12/2026. Chỉ áp dụng cho xe mô tô, xe gắn máy. Thông tin để tham khảo, không
+thay thế quyết định xử phạt của cơ quan có thẩm quyền.
 
-## Voice agent là gì?
-Voice agent là hệ thống trò chuyện bằng giọng nói: nghe người dùng nói, hiểu ý định, có thể gọi công cụ để lấy thông tin, rồi trả lời lại bằng giọng nói theo thời gian thực.
+## Nghị định 168 là gì, áp dụng từ khi nào?
+Nghị định 168 năm 2024 của Chính phủ quy định xử phạt vi phạm hành chính về trật tự, an toàn giao thông đường bộ và việc trừ điểm, phục hồi điểm giấy phép lái xe. Nghị định có hiệu lực từ ngày 1 tháng 1 năm 2025, thay thế Nghị định 100 năm 2019 và Nghị định 123 năm 2021. Nghị định 238 năm 2026 sửa đổi một số điều, có hiệu lực từ ngày 15 tháng 8 năm 2026.
 
-## Pipeline cascade STT LLM TTS hoạt động như thế nào?
-Pipeline cascade gồm ba bước nối tiếp. Speech-to-Text chuyển giọng nói thành văn bản, mô hình ngôn ngữ LLM đọc văn bản và tạo câu trả lời, sau đó Text-to-Speech đọc câu trả lời thành giọng nói. Ưu điểm là dễ thay từng thành phần và dễ debug.
+## Xe máy vượt đèn đỏ, chạy qua đèn đỏ bị phạt bao nhiêu?
+Xe máy không chấp hành hiệu lệnh đèn tín hiệu, tức vượt đèn đỏ hoặc đèn vàng, bị phạt từ 4 đến 6 triệu đồng và trừ 4 điểm giấy phép lái xe. Nếu vượt đèn đỏ gây tai nạn giao thông thì bị phạt từ 10 đến 14 triệu đồng và trừ 10 điểm.
 
-## Speech-to-Text STT là gì?
-Speech-to-Text, hay nhận dạng giọng nói, là mô hình chuyển âm thanh thành văn bản. Ví dụ Whisper, GPT-4o Transcribe hoặc Deepgram Nova. Chất lượng STT ảnh hưởng trực tiếp tới việc agent hiểu đúng câu hỏi.
+## Xe máy dừng xe vượt quá vạch dừng đèn đỏ bị phạt thế nào?
+Dừng xe vượt quá vạch dừng khi đèn đỏ nhưng chưa đi qua giao lộ, không gây tai nạn, bị phạt từ 200 đến 400 nghìn đồng. Lỗi này nhẹ hơn nhiều so với vượt đèn đỏ.
 
-## Text-to-Speech TTS là gì?
-Text-to-Speech là mô hình tổng hợp giọng nói từ văn bản. Có thể chỉnh giọng đọc, tốc độ và phong cách. TTS dạng streaming giúp phát âm thanh ngay khi có câu đầu tiên, giảm thời gian chờ.
+## Không đội mũ bảo hiểm, nón bảo hiểm khi đi xe máy bị phạt bao nhiêu?
+Người lái xe máy không đội mũ bảo hiểm, hoặc đội nhưng không cài quai đúng quy cách, bị phạt từ 400 đến 600 nghìn đồng. Người ngồi sau không đội mũ bảo hiểm cũng bị phạt từ 400 đến 600 nghìn đồng.
 
-## VAD phát hiện giọng nói là gì?
-VAD, viết tắt của Voice Activity Detection, xác định lúc nào người dùng đang nói và lúc nào im lặng. Dự án này dùng Silero VAD. Tham số stop secs quyết định im lặng bao lâu thì coi là người dùng đã nói xong.
+## Dùng điện thoại khi lái xe máy bị phạt bao nhiêu?
+Người đang lái xe máy mà sử dụng điện thoại di động, thiết bị âm thanh hoặc che ô, trừ thiết bị trợ thính, bị phạt từ 800 nghìn đến 1 triệu đồng và trừ 4 điểm giấy phép lái xe.
 
-## Độ trễ latency trong voice agent là gì?
-Độ trễ là khoảng thời gian từ lúc người dùng ngừng nói đến lúc nghe được âm thanh đầu tiên của bot. Hội thoại tự nhiên cần độ trễ dưới khoảng một giây. Độ trễ gồm thời gian chờ VAD, STT, thời gian ra token đầu tiên của LLM và thời gian ra âm thanh đầu tiên của TTS.
+## Uống rượu bia lái xe máy nồng độ cồn bị phạt bao nhiêu?
+Mức 1, nồng độ cồn chưa vượt 50 miligam trên 100 mililít máu hoặc chưa vượt 0,25 miligam trên một lít khí thở: phạt từ 2 đến 3 triệu đồng, trừ 4 điểm. Mức 2, từ trên 50 đến 80 miligam trong máu hoặc từ trên 0,25 đến 0,4 miligam khí thở: phạt từ 6 đến 8 triệu đồng, trừ 10 điểm. Mức 3, vượt 80 miligam trong máu hoặc vượt 0,4 miligam khí thở: phạt từ 8 đến 10 triệu đồng và tước giấy phép lái xe từ 22 đến 24 tháng.
 
-## Làm sao để giảm độ trễ?
-Có thể giảm stop secs của VAD, chọn model LLM nhỏ và nhanh, giới hạn số token trả lời, dùng TTS streaming và đặt server gần người dùng. Đổi lại, stop secs quá nhỏ sẽ dễ cắt ngang khi người dùng ngập ngừng.
+## Xe máy chạy quá tốc độ bị phạt bao nhiêu?
+Chạy quá tốc độ từ 5 đến dưới 10 km/h bị phạt từ 400 đến 600 nghìn đồng. Quá từ 10 đến 20 km/h bị phạt từ 800 nghìn đến 1 triệu đồng. Quá trên 20 km/h bị phạt từ 6 đến 8 triệu đồng và trừ 4 điểm giấy phép lái xe. Quá dưới 5 km/h thì không bị xử phạt.
 
-## Barge-in hay ngắt lời là gì?
-Barge-in là khả năng người dùng nói chen ngang khi bot đang nói. Khi phát hiện người dùng nói, bot dừng phát âm thanh và lắng nghe câu mới. Trong dự án này bật tắt bằng biến ALLOW INTERRUPTIONS.
+## Đi ngược chiều bằng xe máy bị phạt bao nhiêu?
+Xe máy đi ngược chiều của đường một chiều, hoặc đi ngược chiều trên đường có biển cấm đi ngược chiều, bị phạt từ 4 đến 6 triệu đồng và trừ 2 điểm giấy phép lái xe.
 
-## Function calling giúp gì cho voice agent?
-Function calling cho phép LLM gọi công cụ như tra cứu tài liệu, kiểm tra đơn hàng hay đặt lịch. Nhờ vậy câu trả lời dựa trên dữ liệu thật thay vì mô hình tự đoán, giảm hiện tượng bịa thông tin.
+## Chạy xe máy trên vỉa hè bị phạt bao nhiêu?
+Điều khiển xe máy đi trên vỉa hè bị phạt từ 4 đến 6 triệu đồng và trừ 2 điểm giấy phép lái xe. Trường hợp đi qua vỉa hè để vào nhà hoặc cơ quan thì không bị phạt.
 
-## Pipecat là gì?
-Pipecat là framework mã nguồn mở bằng Python để xây dựng voice agent thời gian thực. Pipecat ghép các thành phần như transport, STT, LLM, TTS thành một pipeline và hỗ trợ nhiều nhà cung cấp dịch vụ khác nhau.
+## Không bật xi nhan khi chuyển hướng, rẽ bị phạt bao nhiêu?
+Chuyển hướng không có tín hiệu báo hướng rẽ, hoặc có xi nhan nhưng không dùng liên tục trong suốt quá trình chuyển hướng, bị phạt từ 600 đến 800 nghìn đồng.
+
+## Đi sai làn, lấn làn, sai phần đường bằng xe máy bị phạt bao nhiêu?
+Xe máy đi không đúng phần đường, làn đường quy định bị phạt từ 600 đến 800 nghìn đồng. Nếu gây tai nạn giao thông thì mức phạt cao hơn nhiều.
+
+## Xe máy chở ba người bị phạt bao nhiêu?
+Chở theo từ 3 người trở lên trên xe máy bị phạt từ 600 đến 800 nghìn đồng và trừ 2 điểm giấy phép lái xe. Chở 2 người, trừ các trường hợp được phép như chở trẻ em dưới 12 tuổi hoặc người bệnh đi cấp cứu, bị phạt từ 400 đến 600 nghìn đồng.
+
+## Không có bằng lái, chưa có giấy phép lái xe máy bị phạt bao nhiêu?
+Lái xe máy dung tích xi lanh đến 125 phân khối hoặc công suất đến 11 kilowatt mà không có giấy phép lái xe bị phạt từ 2 đến 4 triệu đồng. Xe trên 125 phân khối, trên 11 kilowatt hoặc mô tô ba bánh mà không có bằng lái thì phạt từ 6 đến 8 triệu đồng.
+
+## Quên không mang bằng lái, cà vẹt giấy đăng ký xe bị phạt bao nhiêu?
+Có giấy phép lái xe nhưng không mang theo bị phạt từ 200 đến 300 nghìn đồng. Không mang theo giấy đăng ký xe cũng bị phạt từ 200 đến 300 nghìn đồng. Nếu hoàn toàn không có giấy đăng ký xe thì phạt từ 2 đến 3 triệu đồng, bị tịch thu xe và trừ 2 điểm.
+
+## Không có bảo hiểm xe máy bắt buộc bị phạt bao nhiêu?
+Không có hoặc không mang theo giấy chứng nhận bảo hiểm trách nhiệm dân sự bắt buộc của xe máy còn hiệu lực bị phạt từ 200 đến 300 nghìn đồng.
+
+## Xe máy không có gương chiếu hậu bị phạt bao nhiêu?
+Điều khiển xe máy không có gương chiếu hậu bên trái người lái, hoặc có nhưng không còn tác dụng, bị phạt từ 400 đến 600 nghìn đồng.
+
+## Đua xe trái phép bằng xe máy bị phạt bao nhiêu?
+Điều khiển xe máy đua xe trái phép bị phạt từ 8 đến 10 triệu đồng và bị tịch thu phương tiện.
+
+## Giấy phép lái xe có bao nhiêu điểm, bị trừ điểm như thế nào?
+Từ ngày 1 tháng 1 năm 2025, mỗi giấy phép lái xe có 12 điểm. Khi vi phạm một số lỗi, người lái bị trừ điểm theo mức quy định, ví dụ vượt đèn đỏ trừ 4 điểm, nồng độ cồn mức 2 trừ 10 điểm. Dữ liệu điểm được cập nhật vào hệ thống ngay khi quyết định xử phạt có hiệu lực.
+
+## Phục hồi điểm giấy phép lái xe như thế nào?
+Nếu chưa bị trừ hết điểm và không bị trừ thêm điểm trong 12 tháng kể từ lần bị trừ gần nhất, giấy phép lái xe được tự động phục hồi đủ 12 điểm. Nếu bị trừ hết điểm thì không được lái xe; sau ít nhất 6 tháng kể từ ngày bị trừ hết điểm, người lái phải dự kiểm tra kiến thức pháp luật do Cảnh sát giao thông tổ chức, đạt thì được phục hồi 12 điểm.
