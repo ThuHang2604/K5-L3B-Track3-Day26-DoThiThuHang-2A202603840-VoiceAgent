@@ -40,7 +40,7 @@ Chuyển hướng không có tín hiệu báo hướng rẽ, hoặc có xi nhan 
 Xe máy đi không đúng phần đường, làn đường quy định bị phạt từ 600 đến 800 nghìn đồng. Nếu gây tai nạn giao thông thì mức phạt cao hơn nhiều.
 
 ## Xe máy chở ba người bị phạt bao nhiêu?
-Chở theo từ 3 người trở lên trên xe máy bị phạt từ 600 đến 800 nghìn đồng và trừ 2 điểm giấy phép lái xe. Chở 2 người, trừ các trường hợp được phép như chở trẻ em dưới 12 tuổi hoặc người bệnh đi cấp cứu, bị phạt từ 400 đến 600 nghìn đồng.
+"Chở ba" theo cách nói thông thường là trên xe có 3 người, tức người lái chở theo 2 người. Trường hợp này bị phạt từ 400 đến 600 nghìn đồng, trừ khi được phép như chở trẻ em dưới 12 tuổi, người già yếu, người khuyết tật hoặc người bệnh đi cấp cứu. Nếu chở theo từ 3 người trở lên, tức trên xe có từ 4 người, thì bị phạt từ 600 đến 800 nghìn đồng và trừ 2 điểm giấy phép lái xe.
 
 ## Không có bằng lái, chưa có giấy phép lái xe máy bị phạt bao nhiêu?
 Lái xe máy dung tích xi lanh đến 125 phân khối hoặc công suất đến 11 kilowatt mà không có giấy phép lái xe bị phạt từ 2 đến 4 triệu đồng. Xe trên 125 phân khối, trên 11 kilowatt hoặc mô tô ba bánh mà không có bằng lái thì phạt từ 6 đến 8 triệu đồng.
