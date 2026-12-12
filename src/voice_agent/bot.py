@@ -38,13 +38,24 @@ from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handl
 from .transcript import TranscriptLogger
 
 
-async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: AgentConfig):
-    session_id = uuid.uuid4().hex[:8]
-    transcript = TranscriptLogger(session_id)
+async def run_bot(
+    transport: BaseTransport,
+    runner_args: RunnerArguments,
+    cfg: AgentConfig,
+    transcript: TranscriptLogger | None = None,
+    config_extra: dict[str, object] | None = None,
+):
+    """Dựng và chạy pipeline cho một phiên.
+
+    ``transcript`` và ``config_extra`` chỉ dùng cho ``scripts/voice_bench.py`` (chạy đúng pipeline
+    này với transport giả lập); phiên WebRTC bình thường không cần truyền.
+    """
+    transcript = transcript or TranscriptLogger(uuid.uuid4().hex[:8])
+    session_id = transcript.session_id
     kb = KnowledgeBase.from_file(cfg.knowledge_path)
     logger.info("Session {} | KB {} mục | {}", session_id, len(kb), cfg.summary())
     # Record đầu phiên: nhãn cấu hình để `voice-agent latency` gom số liệu theo cấu hình.
-    transcript.write("config", cfg.tuning_label(), **cfg.tuning_fields())
+    transcript.write("config", cfg.tuning_label(), **cfg.tuning_fields(), **(config_extra or {}))
 
     def on_turn_latency(turn):
         transcript.write("latency", f"{turn.latency_secs:.3f}", **turn.as_record())
