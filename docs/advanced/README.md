@@ -16,7 +16,11 @@ Thêm một tool có dữ liệu thay đổi, ví dụ `get_schedule(date)` đ�
 `get_current_time()`. Viết logic thuần Python + test như `search_knowledge`, rồi đăng ký trong
 `bot.py`. Cập nhật system prompt để LLM biết khi nào dùng tool nào. Chứng minh bằng transcript.
 
-## C. Đo latency tự động
+## C. Đo latency tự động ✅ (đã làm)
+
+> Cài đặt: `src/voice_agent/latency.py` (logic thuần + thống kê + đọc log),
+> `src/voice_agent/latency_observer.py` (observer Pipecat), đăng ký trong `bot.py`,
+> lệnh `voice-agent latency [paths] [--no-group]`, test `tests/test_latency.py`.
 
 Viết một observer Pipecat (`pipecat.observers`) ghi thời điểm `UserStoppedSpeakingFrame` và
 `BotStartedSpeakingFrame` cho mỗi lượt, tính latency và ghi vào transcript JSONL. Thêm lệnh

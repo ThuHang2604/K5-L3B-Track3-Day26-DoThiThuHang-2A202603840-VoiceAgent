@@ -1,5 +1,12 @@
 # Day 26 — Multimodal 2: Voice Agent hỏi đáp
 
+> **Bài nộp — Đỗ Thị Thu Hằng (2A202603840), L3B, làm cá nhân.**
+> Domain: **Trợ lý Luật Giao Thông** — tra cứu mức phạt xe máy theo Nghị định 168/2024/NĐ-CP
+> (19 mục trong `knowledge/faq.md`, 24 câu eval, retrieval offline 92%).
+> Bài nâng cao **C**: `voice-agent latency` đo latency từng lượt tự động.
+> Xem [`ARCHITECTURE.md`](ARCHITECTURE.md), [`docs/EVALUATION.md`](docs/EVALUATION.md),
+> [`report/README.md`](report/README.md).
+
 Track 3A / 3B · Voice model & agent
 
 | | |
@@ -127,6 +134,7 @@ Lệnh offline hữu ích (không cần mic, không gọi API):
 ```bash
 voice-agent ask "độ trễ là gì"     # xem tool search_knowledge trả gì
 voice-agent eval                   # retrieval accuracy trên eval/questions.json
+voice-agent latency                # latency TB/p90 từ logs/, gom theo RUN_LABEL (bài nâng cao C)
 ```
 
 ## 3. Tuỳ chỉnh bằng `.env`
