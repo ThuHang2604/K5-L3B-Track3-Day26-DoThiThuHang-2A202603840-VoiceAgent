@@ -20,6 +20,21 @@ def test_bot_module_imports():
     assert callable(bot.bot)
 
 
+def test_simple_client_route_serves_self_contained_page():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from voice_agent.bot import add_simple_client_route
+
+    app = FastAPI()
+    add_simple_client_route(app)
+    response = TestClient(app).get("/simple")
+    assert response.status_code == 200
+    assert "/api/offer" in response.text
+    # Lý do tồn tại của trang này: không phụ thuộc tài nguyên ngoài.
+    assert "http://" not in response.text and "https://" not in response.text
+
+
 @pytest.mark.parametrize(
     ("overrides", "stt_cls", "llm_cls", "tts_cls"),
     [

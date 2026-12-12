@@ -1,0 +1,164 @@
+<!doctype html>
+<!-- Client tối giản: chỉ dùng WebRTC của trình duyệt + POST /api/offer, không tải gì từ mạng ngoài.
+     Dùng thay Pipecat Playground (/client) khi mạng chặn c.daily.co. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Agent: client tối giản</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+  button { font: inherit; padding: .5rem 1.2rem; margin-right: .5rem; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .5; }
+  #status { font-weight: 600; }
+  #chat { min-height: 12rem; border: 1px solid #8886; border-radius: 8px; padding: .75rem 1rem; margin: 1rem 0; }
+  #chat p { margin: .4rem 0; }
+  #log { height: 12rem; overflow: auto; font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap;
+         border: 1px solid #8886; border-radius: 8px; padding: .5rem .75rem; }
+</style>
+</head>
+<body>
+<h1>Voice Agent</h1>
+<p>
+  <button id="connect">Connect</button>
+  <button id="disconnect" disabled>Disconnect</button>
+  <span id="status" role="status">Chưa kết nối</span>
+</p>
+<p>Nên đeo tai nghe để bot không tự nghe tiếng của mình.</p>
+<audio id="bot" autoplay></audio>
+<div id="chat" aria-live="polite"></div>
+<details open><summary>Log</summary><div id="log"></div></details>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let pc, channel, mic, pingTimer, botLine;
+
+function log(text) {
+  $("log").textContent += `${new Date().toLocaleTimeString("vi-VN")}  ${text}\n`;
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function say(who, text) {
+  const line = document.createElement("p");
+  const name = document.createElement("strong");
+  name.textContent = who + ": ";
+  line.append(name, text);
+  $("chat").append(line);
+  return line;
+}
+
+// Message RTVI do bot gửi qua data channel.
+function onMessage(raw) {
+  let msg;
+  try { msg = JSON.parse(raw); } catch { return; }
+  if (msg.label !== "rtvi-ai") { log("server: " + raw); return; }
+  const data = msg.data || {};
+  switch (msg.type) {
+    case "user-transcription":
+      if (data.final) say("Bạn", data.text);
+      break;
+    case "bot-tts-text":
+      botLine ??= say("Bot", "");
+      botLine.append(data.text + " ");
+      break;
+    case "user-started-speaking":
+    case "bot-stopped-speaking":
+      botLine = null;
+      log(msg.type);
+      break;
+    case "bot-ready": case "user-stopped-speaking": case "bot-started-speaking":
+    case "bot-interrupted": case "llm-function-call-started":
+      log(msg.type);
+      break;
+    case "error": case "error-response":
+      log("LỖI: " + JSON.stringify(data));
+      break;
+  }
+}
+
+function iceComplete(peer) {
+  if (peer.iceGatheringState === "complete") return Promise.resolve();
+  return new Promise((resolve) => {
+    // Chặn chờ vô hạn: candidate localhost/LAN có gần như ngay lập tức.
+    setTimeout(resolve, 3000);
+    peer.addEventListener("icegatheringstatechange", () => {
+      if (peer.iceGatheringState === "complete") resolve();
+    });
+  });
+}
+
+async function connect() {
+  $("connect").disabled = true;
+  $("status").textContent = "Đang kết nối…";
+  try {
+    mic = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+    log("Đã mở micro");
+    const peer = pc = new RTCPeerConnection();
+    peer.addTransceiver(mic.getAudioTracks()[0], { direction: "sendrecv", streams: [mic] });
+    peer.ontrack = (event) => {
+      $("bot").srcObject = new MediaStream([event.track]);
+      $("bot").play().catch((error) => log("Không phát được âm thanh: " + error.message));
+    };
+    peer.onconnectionstatechange = () => {
+      if (peer !== pc) return;
+      log("WebRTC: " + peer.connectionState);
+      if (peer.connectionState === "connected") $("status").textContent = "Đã kết nối, hãy nói";
+      if (["failed", "closed"].includes(peer.connectionState)) disconnect();
+    };
+
+    channel = peer.createDataChannel("chat", { ordered: true });
+    channel.onmessage = (event) => onMessage(event.data);
+    channel.onclose = () => { if (peer === pc) disconnect(); };
+    channel.onopen = () => {
+      // Server coi client đã rời đi nếu không thấy ping trong 3 giây.
+      channel.send("ping: " + Date.now());
+      pingTimer = setInterval(() => channel?.readyState === "open" && channel.send("ping: " + Date.now()), 1000);
+      // bot.py chờ client-ready rồi mới chào.
+      channel.send(JSON.stringify({
+        label: "rtvi-ai", type: "client-ready", id: String(Date.now()),
+        data: { version: "1.0.0", about: { library: "simple-client" } },
+      }));
+    };
+
+    await peer.setLocalDescription(await peer.createOffer());
+    await iceComplete(peer);
+    const response = await fetch("/api/offer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sdp: peer.localDescription.sdp, type: peer.localDescription.type }),
+    });
+    if (!response.ok) throw new Error(`/api/offer trả HTTP ${response.status}`);
+    const answer = await response.json();
+    await peer.setRemoteDescription({ sdp: answer.sdp, type: answer.type });
+    $("disconnect").disabled = false;
+  } catch (error) {
+    log("LỖI: " + error.message);
+    disconnect();
+  }
+}
+
+function disconnect() {
+  clearInterval(pingTimer);
+  const peer = pc;
+  pc = undefined;
+  channel = undefined;
+  botLine = null;
+  peer?.close();
+  mic?.getTracks().forEach((track) => track.stop());
+  mic = undefined;
+  if (peer) log("Đã ngắt kết nối");
+  $("status").textContent = "Chưa kết nối";
+  $("connect").disabled = false;
+  $("disconnect").disabled = true;
+}
+
+$("connect").onclick = connect;
+$("disconnect").onclick = disconnect;
+window.addEventListener("pagehide", disconnect);
+</script>
+</body>
+</html>

@@ -5,13 +5,15 @@
                                    └─► assistant aggregator (lưu lịch sử hội thoại)
 
 Chạy:  voice-agent run      (hoặc: python -m voice_agent.bot)
-Mở:    http://localhost:7860/client
+Mở:    http://localhost:7860/client   (Pipecat Playground)
+       http://localhost:7860/simple   (client tối giản, không cần tải gì từ c.daily.co)
 """
 
 from __future__ import annotations
 
 import os
 import uuid
+from pathlib import Path
 
 from loguru import logger
 from pipecat.adapters.llm.schemas.tools_schema import ToolsSchema
@@ -36,6 +38,8 @@ from .prompts import build_system_prompt
 from .services import build_llm, build_stt, build_tts, build_vad
 from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
 from .transcript import TranscriptLogger
+
+SIMPLE_CLIENT = Path(__file__).parent / "static" / "simple_client.html"
 
 
 async def run_bot(
@@ -146,11 +150,21 @@ async def bot(runner_args: RunnerArguments):
     await run_bot(transport, runner_args, cfg)
 
 
+def add_simple_client_route(app) -> None:
+    """Phục vụ client tối giản tại ``/simple`` trên cùng server với ``/api/offer``."""
+    from fastapi.responses import FileResponse
+
+    @app.get("/simple", include_in_schema=False)
+    async def simple_client():
+        return FileResponse(SIMPLE_CLIENT, media_type="text/html")
+
+
 if __name__ == "__main__":
     # Pipecat runner nạp .env với override=True khi import, làm mất biến đặt trên dòng lệnh
     # (vd: KNOWLEDGE_PATH=... voice-agent run). Khôi phục để biến shell luôn được ưu tiên.
     shell_env = dict(os.environ)
-    from pipecat.runner.run import main
+    from pipecat.runner.run import app, main
 
     os.environ.update(shell_env)
+    add_simple_client_route(app)
     main()

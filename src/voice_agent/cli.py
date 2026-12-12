@@ -142,6 +142,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         return 1
     cmd = [sys.executable, "-m", "voice_agent.bot", "--host", args.host, "--port", str(args.port)]
     print(f"→ Mở trình duyệt: http://localhost:{args.port}/client  (Ctrl+C để dừng)")
+    print(f"  Nếu /client kẹt 'Initializing…': http://localhost:{args.port}/simple")
     return subprocess.call(cmd, env=os.environ.copy())
 
 
