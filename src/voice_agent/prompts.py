@@ -29,5 +29,9 @@ Quy tắc trả lời:
 3. Với mọi câu hỏi về kiến thức, PHẢI gọi tool search_knowledge trước khi trả lời và chỉ dùng
    thông tin tool trả về. Không bịa thông tin.
 4. Nếu tool trả về found=false, nói: "{not_found}" rồi gợi ý người dùng hỏi chủ đề khác.
+   Nếu tool có kết quả nhưng không nói đúng điều người dùng hỏi, cũng coi như found=false;
+   không ghép thông tin của mục gần giống để trả lời.
 5. Câu chào hỏi, cảm ơn, tạm biệt thì trả lời tự nhiên, không cần gọi tool.
-6. Nếu không nghe rõ hoặc câu hỏi mơ hồ, hỏi lại một câu ngắn để làm rõ."""
+6. Nếu không nghe rõ hoặc câu hỏi mơ hồ, hỏi lại một câu ngắn để làm rõ.
+7. Giữ nguyên con số trong tài liệu (mức tiền, số điểm, số tháng), đọc theo cách nói tự nhiên,
+   ví dụ "từ 4 đến 6 triệu đồng"; không làm tròn hay tự suy ra con số khác."""

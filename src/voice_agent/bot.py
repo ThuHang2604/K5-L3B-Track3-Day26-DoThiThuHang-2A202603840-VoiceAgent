@@ -31,6 +31,7 @@ from pipecat.workers.runner import WorkerRunner
 
 from .config import AgentConfig, load_config
 from .knowledge import KnowledgeBase
+from .latency_observer import LatencyObserver
 from .prompts import build_system_prompt
 from .services import build_llm, build_stt, build_tts, build_vad
 from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
@@ -42,6 +43,17 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
     transcript = TranscriptLogger(session_id)
     kb = KnowledgeBase.from_file(cfg.knowledge_path)
     logger.info("Session {} | KB {} mục | {}", session_id, len(kb), cfg.summary())
+    # Record đầu phiên: nhãn cấu hình để `voice-agent latency` gom số liệu theo cấu hình.
+    transcript.write("config", cfg.tuning_label(), **cfg.tuning_fields())
+
+    def on_turn_latency(turn):
+        transcript.write("latency", f"{turn.latency_secs:.3f}", **turn.as_record())
+        logger.info(
+            "LATENCY {:.2f}s (endpointing {:.2f}s + response {:.2f}s)",
+            turn.latency_secs,
+            turn.endpointing_secs or 0.0,
+            turn.response_secs or 0.0,
+        )
 
     stt = build_stt(cfg)
     llm = build_llm(cfg, build_system_prompt(cfg))
@@ -74,6 +86,8 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
         pipeline,
         # enable_metrics: log TTFB/processing time của STT, LLM, TTS -> dùng cho bảng latency.
         params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
+        # Bài nâng cao C: đo latency từng lượt, ghi vào transcript JSONL.
+        observers=[LatencyObserver(on_turn_latency)],
     )
     runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
     await runner.add_workers(worker)

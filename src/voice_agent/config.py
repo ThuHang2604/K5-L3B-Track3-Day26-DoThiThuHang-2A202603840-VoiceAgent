@@ -70,6 +70,9 @@ class AgentConfig:
     vad_confidence: float = 0.7
     allow_interruptions: bool = True
 
+    # Nhãn cấu hình cho thí nghiệm tuning (ghi vào transcript, dùng bởi `voice-agent latency`).
+    run_label: str = ""
+
     api_keys: Mapping[str, str] = field(default_factory=dict, repr=False)
 
     # ------------------------------------------------------------------ helpers
@@ -78,6 +81,33 @@ class AgentConfig:
         explicit = getattr(self, f"{kind}_model")
         provider = getattr(self, f"{kind}_provider")
         return explicit or DEFAULT_MODELS.get((kind, provider), "")
+
+    def tuning_label(self) -> str:
+        """Nhãn nhóm số liệu latency: RUN_LABEL nếu có, không thì tự sinh từ tham số chính."""
+        if self.run_label:
+            return self.run_label
+        return (
+            f"vad={self.vad_stop_secs} llm={self.model_for('llm') or self.llm_provider} "
+            f"max_tokens={self.llm_max_tokens} tts={self.tts_voice}@{self.tts_speed} "
+            f"interrupt={str(self.allow_interruptions).lower()}"
+        )
+
+    def tuning_fields(self) -> dict[str, object]:
+        """Tham số ghi kèm record ``config`` trong transcript (không có key)."""
+        return {
+            "vad_stop_secs": self.vad_stop_secs,
+            "vad_confidence": self.vad_confidence,
+            "allow_interruptions": self.allow_interruptions,
+            "llm": f"{self.llm_provider}:{self.model_for('llm')}",
+            "llm_temperature": self.llm_temperature,
+            "llm_max_tokens": self.llm_max_tokens,
+            "stt": f"{self.stt_provider}:{self.model_for('stt')}",
+            "tts": f"{self.tts_provider}:{self.model_for('tts')}",
+            "tts_voice": self.tts_voice,
+            "tts_speed": self.tts_speed,
+            "kb_top_k": self.kb_top_k,
+            "kb_min_score": self.kb_min_score,
+        }
 
     def required_providers(self) -> set[str]:
         return {self.llm_provider, self.stt_provider, self.tts_provider}
@@ -127,6 +157,7 @@ class AgentConfig:
             f"voice={self.tts_voice} speed={self.tts_speed}",
             "vad": f"stop_secs={self.vad_stop_secs}, confidence={self.vad_confidence}",
             "interruptions": str(self.allow_interruptions),
+            "run label": self.tuning_label(),
             **{
                 API_KEY_ENV[p]: mask_secret(self.api_key(p))
                 for p in sorted(self.required_providers())
@@ -174,6 +205,7 @@ def load_config(env: Mapping[str, str] | None = None) -> AgentConfig:
         vad_stop_secs=_parse(errors, "VAD_STOP_SECS", get("VAD_STOP_SECS", "0.2"), float),
         vad_confidence=_parse(errors, "VAD_CONFIDENCE", get("VAD_CONFIDENCE", "0.7"), float),
         allow_interruptions=_parse_bool(errors, "ALLOW_INTERRUPTIONS", get("ALLOW_INTERRUPTIONS")),
+        run_label=get("RUN_LABEL"),
         api_keys={p: get(name) for p, name in API_KEY_ENV.items()},
     )
     if errors:
